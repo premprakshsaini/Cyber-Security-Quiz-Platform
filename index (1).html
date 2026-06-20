@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CyberQuiz — Cybersecurity Quiz Platform</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- ========== HOME SCREEN ========== -->
+  <div class="screen active" id="homeScreen">
+
+    <nav class="topbar">
+      <div class="logo">
+        <span class="logo-hex">⬡</span>
+        <span class="logo-text">CyberQuiz</span>
+      </div>
+      <div class="nav-stats">
+        <div class="stat-pill">Best: <span id="hsBadge">—</span></div>
+        <div class="stat-pill">Taken: <span id="hsTaken">0</span></div>
+      </div>
+    </nav>
+
+    <div class="home-hero">
+      <div class="hero-eyebrow">
+        <span class="blink-dot"></span>
+        50 Questions &nbsp;·&nbsp; 6 Categories &nbsp;·&nbsp; Live Scoring
+      </div>
+      <h1 class="hero-title">
+        Test your <span class="accent">cyber</span><br/>knowledge
+      </h1>
+      <p class="hero-sub">
+        From beginner fundamentals to advanced exploit theory — pick a mode and see how you stack up.
+      </p>
+    </div>
+
+    <div class="home-body">
+
+      <!-- MODE SELECTION -->
+      <div class="section-label">01 — SELECT MODE</div>
+      <div class="mode-grid" id="modeGrid">
+
+        <div class="mode-card selected" data-mode="quick" onclick="selectMode(this,'quick')">
+          <div class="mode-icon">⚡</div>
+          <div class="mode-name">Quick Fire</div>
+          <div class="mode-desc">10 questions, 15 s each. Fast and brutal.</div>
+          <span class="badge badge-mix">Mixed</span>
+        </div>
+
+        <div class="mode-card" data-mode="standard" onclick="selectMode(this,'standard')">
+          <div class="mode-icon">🛡️</div>
+          <div class="mode-name">Standard</div>
+          <div class="mode-desc">20 questions, 30 s each. Balanced challenge.</div>
+          <span class="badge badge-mix">Mixed</span>
+        </div>
+
+        <div class="mode-card" data-mode="easy" onclick="selectMode(this,'easy')">
+          <div class="mode-icon">📖</div>
+          <div class="mode-name">Learning</div>
+          <div class="mode-desc">15 questions, no timer. Read and absorb.</div>
+          <span class="badge badge-easy">Beginner</span>
+        </div>
+
+        <div class="mode-card" data-mode="hard" onclick="selectMode(this,'hard')">
+          <div class="mode-icon">💀</div>
+          <div class="mode-name">Expert</div>
+          <div class="mode-desc">15 questions, 20 s each. Advanced only.</div>
+          <span class="badge badge-hard">Advanced</span>
+        </div>
+
+      </div>
+
+      <!-- TOPIC FILTER -->
+      <div class="section-label">02 — FILTER TOPIC (optional)</div>
+      <div class="topic-row">
+        <button class="topic-btn all-active" onclick="selectTopic(this,'all')">All Topics</button>
+        <button class="topic-btn" onclick="selectTopic(this,'Network')">Network</button>
+        <button class="topic-btn" onclick="selectTopic(this,'Web')">Web Security</button>
+        <button class="topic-btn" onclick="selectTopic(this,'Crypto')">Cryptography</button>
+        <button class="topic-btn" onclick="selectTopic(this,'Malware')">Malware</button>
+        <button class="topic-btn" onclick="selectTopic(this,'Social')">Social Eng.</button>
+        <button class="topic-btn" onclick="selectTopic(this,'Forensics')">Forensics</button>
+      </div>
+
+      <button class="start-btn" onclick="startQuiz()">Launch Quiz →</button>
+    </div>
+  </div>
+
+  <!-- ========== QUIZ SCREEN ========== -->
+  <div class="screen" id="quizScreen">
+
+    <div class="quiz-topbar">
+      <div class="qt-left">
+        <span class="q-label">Q</span>
+        <span class="q-num" id="qNum">1/10</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="progFill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="timer-wrap" id="timerWrap">
+        <div class="timer-num" id="timerNum">15</div>
+        <div class="timer-label">sec</div>
+      </div>
+      <div class="score-display">Score: <b id="liveScore">0</b></div>
+    </div>
+
+    <div class="quiz-body">
+      <div class="q-meta">
+        <span class="cat-dot"></span>
+        <span class="q-cat" id="qCat">—</span>
+        <span class="q-diff" id="qDiff"></span>
+      </div>
+
+      <div class="q-text" id="qText"></div>
+
+      <div class="options-grid" id="optGrid"></div>
+
+      <div class="explain-box" id="explainBox">
+        <div class="explain-title">// EXPLANATION</div>
+        <div id="explainText"></div>
+      </div>
+
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+        Next question →
+      </button>
+    </div>
+  </div>
+
+  <!-- ========== RESULT SCREEN ========== -->
+  <div class="screen" id="resultScreen">
+
+    <div class="result-topbar">
+      <div class="logo">
+        <span class="logo-hex">⬡</span>
+        <span class="logo-text">CyberQuiz</span>
+      </div>
+      <span class="result-mode-label" id="resultModeLabel"></span>
+    </div>
+
+    <div class="result-body">
+
+      <div class="result-hero">
+        <div class="result-trophy" id="rTrophy">🏆</div>
+        <h2 class="result-title" id="rTitle">Outstanding!</h2>
+        <p class="result-sub" id="rSub">You clearly know your security fundamentals.</p>
+      </div>
+
+      <!-- Score Ring -->
+      <div class="ring-wrap">
+        <div class="ring-inner">
+          <svg id="scoreRing" width="160" height="160" viewBox="0 0 160 160">
+            <circle class="ring-track" cx="80" cy="80" r="68"/>
+            <circle class="ring-prog" id="ringProg" cx="80" cy="80" r="68"/>
+          </svg>
+          <div class="ring-label">
+            <div class="ring-pct" id="ringPct">0%</div>
+            <div class="ring-pts" id="ringPts">0 pts</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="result-stats">
+        <div class="rs-card">
+          <div class="rs-num green" id="rs1">0</div>
+          <div class="rs-label">Correct</div>
+        </div>
+        <div class="rs-card">
+          <div class="rs-num red" id="rs2">0</div>
+          <div class="rs-label">Wrong</div>
+        </div>
+        <div class="rs-card">
+          <div class="rs-num yellow" id="rs3">0</div>
+          <div class="rs-label">Skipped</div>
+        </div>
+        <div class="rs-card">
+          <div class="rs-num purple" id="rs4">0s</div>
+          <div class="rs-label">Avg. Time</div>
+        </div>
+      </div>
+
+      <!-- Breakdown -->
+      <div class="breakdown-title">// QUESTION BREAKDOWN</div>
+      <div class="breakdown-list" id="bdList"></div>
+
+      <!-- Actions -->
+      <div class="result-actions">
+        <button class="btn-restart" onclick="restartSame()">Retry same mode</button>
+        <button class="btn-home" onclick="goHome()">Change settings</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
